@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Isi Template Data Siswa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config={darkMode:'class'}</script>
+<style>
+:root{
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;margin:0}
+thead th{position:sticky;top:0;z-index:1}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:#f0f7ff}
+*{font-family:Garamond,"EB Garamond","Apple Garamond","Baskerville","Times New Roman",serif}
+.font-arab{font-family:"Amiri","Traditional Arabic",Garamond,serif;font-size:0.95rem}
+</style>
+</head>
+<body class="flex flex-col bg-gradient-to-b from-sky-50 via-white to-blue-50 text-slate-800">
+<header class="shrink-0 border-b border-blue-100 bg-white px-3 py-2 shadow-sm">
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+    <h1 class="mr-1 text-lg font-bold text-blue-700">Isi Template Data Siswa</h1>
+
+    <!-- Tombol Unggah Data MAQIIS -->
+    <label id="lbl-fm" class="cursor-pointer rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white hover:bg-blue-700">
+      Data MAQIIS
+      <input id="fm" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="hidden">
+    </label>
+    <span id="nm" class="max-w-[14rem] truncate text-xs text-slate-500">Belum ada file</span>
+
+    <!-- Tombol Unggah Template RDM (Multi-file & Akumulatif) -->
+    <label id="lbl-ft" class="cursor-pointer rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white hover:bg-blue-700" title="Bisa pilih banyak file sekaligus atau tambah bertahap tanpa menimpa data sebelumnya">
+      Template RDM (+)
+      <input id="ft" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" multiple class="hidden">
+    </label>
+    <span id="nt" class="max-w-[16rem] truncate text-xs text-slate-500">Belum ada file</span>
+
+    <label class="flex items-center gap-1">Kelas <select id="kls" class="rounded-lg border border-blue-200 bg-sky-50 px-2 py-1"></select></label>
+    <label class="flex items-center gap-1">Awalan NIS <input id="pre" value="131232020076" maxlength="12" size="13" inputmode="numeric" class="rounded-lg border border-blue-200 bg-sky-50 px-2 py-1"></label>
+    <label class="flex items-center gap-1"><input id="n6" type="checkbox" checked class="h-4 w-4 accent-blue-600"> NIS 6 angka</label>
+
+    <button id="dl" disabled class="ml-auto rounded-lg bg-blue-600 px-4 py-1.5 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40">Isi template &amp; unduh</button>
+    <button id="pulih" class="hidden rounded-lg border border-blue-300 bg-white px-3 py-1.5 font-semibold text-blue-700 hover:bg-blue-50">Pulihkan (0)</button>
+    <div id="reset-wrap" class="relative">
+      <button id="reset" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-red-300 bg-white text-red-700 hover:bg-red-50" title="Opsi hapus data" aria-label="Opsi hapus data">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+      </button>
+      <div id="reset-menu" class="absolute right-0 z-20 mt-1 hidden w-56 rounded-lg border border-slate-200 bg-white py-1 text-xs shadow-lg">
+        <button type="button" data-del="maqiis" class="flex w-full items-center gap-2 px-3 py-2 text-left text-slate-700 hover:bg-red-50 hover:text-red-700">Hapus data MAQIIS saja</button>
+        <button type="button" data-del="template" class="flex w-full items-center gap-2 px-3 py-2 text-left text-slate-700 hover:bg-red-50 hover:text-red-700">Hapus template RDM saja</button>
+        <div class="my-1 border-t border-slate-100"></div>
+        <button type="button" data-del="all" class="flex w-full items-center gap-2 px-3 py-2 text-left font-semibold text-red-700 hover:bg-red-50">Hapus semua data</button>
+      </div>
+    </div>
+    <button id="bak" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-blue-300 bg-white text-blue-700 hover:bg-blue-50" title="Simpan semua data ke file cadangan (.json)" aria-label="Backup data">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </button>
+    <label class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-blue-300 bg-white text-blue-700 hover:bg-blue-50" title="Pulihkan data dari file cadangan (.json)" aria-label="Restore data">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <input id="fr" type="file" accept=".json,application/json" class="hidden">
+    </label>
+  </div>
+
+  <!-- Baris Status & Ringkasan -->
+  <div class="mt-2 flex flex-wrap items-center gap-2">
+    <span id="c1" class="rounded-full bg-blue-50 px-3 py-0.5 text-xs font-medium text-blue-700 empty:hidden"></span>
+    <span id="c2" class="rounded-full bg-red-50 px-3 py-0.5 text-xs font-medium text-red-700 empty:hidden"></span>
+    <span id="c3" class="rounded-full bg-amber-100 px-3 py-0.5 text-xs font-medium text-amber-800 empty:hidden"></span>
+    <span id="c4" class="rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-medium text-emerald-800 empty:hidden"></span>
+    <span id="msg" class="text-xs text-slate-500"></span>
+  </div>
+  <div id="pk" class="mt-2 hidden flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-blue-100 bg-sky-50 px-3 py-2 text-sm"></div>
+</header>
+
+<main class="min-h-0 flex-1">
+  <div id="kosong" class="flex h-full items-center justify-center p-6 text-center text-slate-500">
+    Unggah data MAQIIS dan file template RDM. Tabel pratinjau tampil di sini satu halaman penuh.
+  </div>
+  <div id="res" class="hidden h-full overflow-auto bg-white">
+    <table class="w-full min-w-[1600px] text-left text-xs">
+      <thead><tr>
+        <th class="whitespace-nowrap bg-blue-600 p-2 text-white">No</th>
+        <th class="whitespace-nowrap bg-blue-600 p-2 text-white">Kelas</th>
+        <th class="whitespace-nowrap bg-blue-600 p-2 text-white">NIS</th>
+        <th class="whitespace-nowrap bg-blue-600 p-2 text-white">NISN</th>
+        <th class="whitespace-nowrap bg-blue-600 p-2 text-white">Nama</th>
+        <th class="whitespace-nowrap bg-blue-600 p-2 text-white">Nama Arab</th>
+        <th class="whitespace-nowrap bg-blue-600 p-2 text-white">L/P</th>
+        <th class="whitespace-nowrap bg-blue-600 p-2 text-white">Tempat Lahir</th>
+        <th class="whitespace-nowrap bg-blue-600 p-2 text-white">Tanggal Lahir</th>
+        <th class="whitespace-nowrap bg-blue-600 p-2 text-white">Alamat</th>
+        <th class="whitespace-nowrap bg-blue-600 p-2 text-white">Nama Ayah</th>
+        <th class="whitespace-nowrap bg-blue-600 p-2 text-white">Pendidikan Ayah</th>
+        <th class="whitespace-nowrap bg-blue-600 p-2 text-white">Nama Ibu</th>
+        <th class="whitespace-nowrap bg-blue-600 p-2 text-white">Pendidikan Ibu</th>
+        <th class="whitespace-nowrap bg-blue-600 p-2 text-white">No. HP</th>
+        <th class="whitespace-nowrap bg-blue-600 p-2 text-white">Aksi</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const STORAGE_KEY = 'maqiis_rdm_sync_v1';
+const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const ROM={10:'X',11:'XI',12:'XII'},ROMBACK={X:10,XI:11,XII:12};
+const $=id=>document.getElementById(id);
+const s=v=>v==null?'':String(v).trim().replace(/\s+/g,' ');
+const proper=v=>s(v).toLowerCase().replace(/(^|[\s.\-\/(])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+const ROMAN=/^(X{0,3})(IX|IV|V?I{0,3})$/;
+
+// Pemformatan Alamat & Provinsi
+function fixAlamat(v){
+  let p=proper(s(v).replace(/[\s,]+$/,''));
+  p=p.replace(/\b(Rt|Rw)\b/g,m=>m.toUpperCase());
+  p=p.replace(/\b[IVXivx]{2,}\b/g,m=>ROMAN.test(m.toUpperCase())?m.toUpperCase():m);
+  p=p.replace(/\bBlok(\s+)([A-Za-z0-9][A-Za-z0-9\-\/]*)/g,(m,sp,c)=>'Blok'+sp+((/\d/.test(c)||/^[A-Za-z]{1,2}$/.test(c))?c.toUpperCase():c));
+  return p;
+}
+const fixProv=v=>proper(v).replace(/\b(Dki|Diy)\b/g,m=>m.toUpperCase());
+const rtrw=(l,v,base)=>{v=s(v);return v&&!/^0+$/.test(v)&&!new RegExp('\\b'+l+'\\b').test(base)?l+' '+v:'';};
+
+function gabungAlamat(r){
+  const base=fixAlamat(r['Alamat']);
+  const first=[base,rtrw('RT',r['RT'],base),rtrw('RW',r['RW'],base)].filter(Boolean).join(' ');
+  const kota=s(r['Kota']),isKota=/\bkota\b/i.test(kota);
+  const strip=v=>s(v).replace(/^(kelurahan|kel\.?|desa|ds\.?|kecamatan|kec\.?|provinsi|prov\.?)\s+/i,'');
+  const lab=(l,v)=>v?l+' '+v:'';
+  let k=proper(kota);
+  if(k&&!isKota)k='Kab. '+k.replace(/^(Kabupaten|Kab\.?)\s+/,'');
+  return [first,lab(isKota?'Kel.':'Ds.',proper(strip(r['Kelurahan']))),lab('Kec.',proper(strip(r['Kecamatan']))),k,lab('Prov.',fixProv(strip(r['Provinsi']))),s(r['Kode Pos'])].filter(Boolean).join(', ');
+}
+
+// Pemformatan Tanggal Indonesia
+function fmtTgl(v){
+  if(v instanceof Date)return String(v.getUTCDate()).padStart(2,'0')+' '+BULAN[v.getUTCMonth()]+' '+v.getUTCFullYear();
+  if(typeof v==='number'){const d=XLSX.SSF.parse_date_code(v);if(d)return String(d.d).padStart(2,'0')+' '+BULAN[d.m-1]+' '+d.y;}
+  const m=s(v).match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);
+  if(m&&+m[2]>=1&&+m[2]<=12)return m[1].padStart(2,'0')+' '+BULAN[+m[2]-1]+' '+m[3];
+  return s(v);
+}
+
+// Pemformatan Nomor HP (62...)
+function fmtHp(v){
+  const d=s(v).replace(/\D/g,'');
+  if(!d)return '';
+  if(d.startsWith('62'))return d;
+  if(d.startsWith('0'))return '62'+d.slice(1);
+  if(d.startsWith('8'))return '62'+d;
+  return d;
+}
+
+// State Aplikasi
+let rows=[],tplBuf=null,recs=[],tplKelas='',tplRows=[],tplUnmatched=0;
+let tplFiles=[]; // Menyimpan daftar file RDM yang sudah diunggah agar tidak saling menimpa
+let maqiisLabel='Belum ada file';
+const hapus=new Set();
+let kelasPilih=new Set(); // kelas yang dicentang pada mode "Beberapa kelas"
+
+// Indeks kolom Excel (1-based):
+// 2=NIS, 3=NISN, 4=Nama, 5=L/P, 6=Tempat Lahir, 7=Tanggal Lahir, 9=Alamat, 16=Nama Ayah, 18=Nama Ibu
+// Tambahan kolom ekspor: 24=Pendidikan Ayah, 25=Pendidikan Ibu, 26=Nama Arab
+const KOL=[2,3,4,5,6,7,9,16,18];
+// Kolom yang dipaksakan disamakan dengan data di RDM:
+// 2 = NIS, 3 = NISN, 4 = Nama, 6 = Tempat Lahir, 7 = Tanggal Lahir
+const PAKSA_RDM=new Set([2,3,4,6,7]);
+
+const nT=v=>s(v).toUpperCase().replace(/[^A-Z0-9]/g,'');
+const n6=v=>s(v).replace(/\D/g,'').slice(-6);
+
+function cellText(v){
+  if(v instanceof Date)return v;
+  if(v&&typeof v==='object')return v.result!=null?v.result:(v.richText?v.richText.map(t=>t.text).join(''):(v.text||''));
+  return v==null?'':v;
+}
+
+// Helper menghapus properti strikethrough pada style cell ExcelJS
+function hapusStrikethrough(styleObj){
+  if(!styleObj || typeof styleObj !== 'object') return {};
+  const copy = JSON.parse(JSON.stringify(styleObj));
+  if(copy.font && typeof copy.font === 'object'){
+    copy.font.strike = false;
+  }
+  return copy;
+}
+
+// Helper Konversi ArrayBuffer <-> Base64 untuk localStorage
+function bufToBase64(buf){
+  if(!buf) return null;
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  const chunk = 0x8000;
+  for(let i = 0; i < bytes.length; i += chunk){
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+function base64ToBuf(b64){
+  if(!b64) return null;
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+// ---------- State: simpan, muat, backup, restore ----------
+const rowKey=r=>s(r['NIS'])+'|'+s(r['NISN'])+'|'+s(r['Nama'])+'|'+s(r['Kelas']);
+
+function ambilState(denganBuf){
+  return {
+    versi:2,
+    rows,tplRows,tplFiles,tplKelas,maqiisLabel,
+    kls:$('kls').value,
+    kelasPilih:[...kelasPilih],
+    pre:$('pre').value,
+    n6:$('n6').checked,
+    hapusKeys:[...hapus].map(rowKey),
+    tplBufB64:(denganBuf&&tplBuf)?bufToBase64(tplBuf):null
+  };
+}
+
+function simpanLocal(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(ambilState(true)));}
+  catch(e){
+    // Jika melebihi kuota localStorage (~5MB), simpan data tanpa binary template
+    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(ambilState(false)));}catch(err){}
+  }
+}
+
+// ---------- Pilihan kelas: satu kelas, semua kelas, atau beberapa kelas ----------
+function daftarKelas(){
+  return [...new Set(rows.map(r=>s(r['Kelas'])).filter(Boolean))].sort();
+}
+function kelasTerpilih(){
+  const v=$('kls').value;
+  if(v==='*')return daftarKelas();
+  if(v==='#')return [...kelasPilih];
+  return [v];
+}
+function bangunCentang(ks){
+  $('pk').innerHTML='<span class="font-semibold text-blue-700">Pilih kelas:</span>'
+    +ks.map(k=>`<label class="flex items-center gap-1"><input type="checkbox" class="kc h-4 w-4 accent-blue-600" value="${esc(k)}" ${kelasPilih.has(k)?'checked':''}>${esc(k)}</label>`).join('')
+    +'<button type="button" data-act="all" class="rounded border border-blue-300 bg-white px-2 text-xs font-semibold text-blue-700">Pilih semua</button>'
+    +'<button type="button" data-act="none" class="rounded border border-blue-300 bg-white px-2 text-xs font-semibold text-blue-700">Kosongkan</button>';
+}
+function isiOpsiKelas(pilihan){
+  const ks=daftarKelas();
+  $('kls').innerHTML='<option value="*">Semua kelas</option>'
+    +ks.map(k=>`<option>${esc(k)}</option>`).join('')
+    +'<option value="#">Beberapa kelas…</option>';
+  const valid=pilihan&&[...$('kls').options].some(o=>o.value===pilihan);
+  $('kls').value=valid?pilihan:(ks[0]||'*');
+  kelasPilih=new Set([...kelasPilih].filter(k=>ks.includes(k)));
+  bangunCentang(ks);
+  if(!valid)pilihKelas();
+}
+
+// Terapkan state (dari localStorage maupun file backup)
+function terapkanState(data){
+  if(!data||typeof data!=='object'||!Array.isArray(data.rows))return false;
+  rows=data.rows;
+  tplRows=Array.isArray(data.tplRows)?data.tplRows:[];
+  tplFiles=Array.isArray(data.tplFiles)?data.tplFiles:[];
+  tplKelas=data.tplKelas||'';
+  maqiisLabel=data.maqiisLabel||'Belum ada file';
+  tplBuf=data.tplBufB64?base64ToBuf(data.tplBufB64):null;
+  kelasPilih=new Set(Array.isArray(data.kelasPilih)?data.kelasPilih:[]);
+  hapus.clear();
+  if(data.pre!=null)$('pre').value=data.pre;
+  if(typeof data.n6==='boolean')$('n6').checked=data.n6;
+  $('nm').textContent=rows.length?maqiisLabel:'Belum ada file';
+  $('nt').textContent=tplFiles.length?`${tplFiles.length} file RDM (${tplRows.length} siswa)`
+    :(tplRows.length?`${tplRows.length} data RDM tersimpan`:'Belum ada file');
+  if(!rows.length){
+    $('kls').innerHTML='';$('pk').classList.add('hidden');$('pk').innerHTML='';
+    $('res').classList.add('hidden');$('kosong').classList.remove('hidden');
+    return !!(tplRows.length||tplBuf);
+  }
+  if(Array.isArray(data.hapusKeys)&&data.hapusKeys.length){
+    const setKey=new Set(data.hapusKeys);
+    rows.forEach(r=>{if(setKey.has(rowKey(r)))hapus.add(r);});
+  }
+  isiOpsiKelas(data.kls);
+  hitung();
+  return true;
+}
+
+// Muat state dari localStorage saat aplikasi dibuka
+function muatLocal(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw)return false;
+    const ok=terapkanState(JSON.parse(raw));
+    if(ok&&rows.length&&!tplBuf&&tplRows.length){
+      $('msg').textContent=`${tplRows.length} data RDM dipulihkan dari penyimpanan lokal. Unggah ulang 1 file template kosong/RDM jika ingin mengunduh file Excel.`;
+    }
+    return ok;
+  }catch(e){}
+  return false;
+}
+
+// Simpan file ke perangkat (anchor download, atau fitur unduh bila tersedia)
+async function simpanFile(fname,data,mime){
+  const dl=window.claude?.use?await window.claude.use('downloads').catch(()=>null):null;
+  if(dl){await dl.save({filename:fname,data});return;}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([data],{type:mime}));
+  a.download=fname;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+// Pembaca Utama RDM via ExcelJS (juga membersihkan strikethrough pada judul & header saat impor)
+function bacaTpl(ws, sheetTag=''){
+  const barisBaru=[];
+  for(let r=1;r<=Math.min(4,ws.rowCount);r++){
+    const row=ws.getRow(r);
+    for(let c=1;c<=26;c++){
+      const cell=row.getCell(c);
+      if(cell.font && cell.font.strike) cell.font={...cell.font,strike:false};
+    }
+  }
+  for(let r=5;r<=ws.rowCount;r++){
+    const row=ws.getRow(r),a=[];
+    for(let c=1;c<=26;c++)a[c]=cellText(row.getCell(c).value);
+    if(nT(a[4])||nT(a[2])){
+      a._kelas = sheetTag;
+      barisBaru.push(a);
+    }
+  }
+  gabungTplRows(barisBaru);
+}
+
+// Pembaca cadangan RDM via SheetJS (mendukung .xls & struktur XML non-standar)
+function bacaTplXlsx(sheet, sheetTag=''){
+  const aoa = XLSX.utils.sheet_to_json(sheet, {header: 1, defval: ''});
+  const barisBaru = [];
+  for(let r = 4; r < aoa.length; r++){
+    const row = aoa[r] || [], a = [];
+    for(let c = 1; c <= 26; c++) a[c] = row[c-1] == null ? '' : row[c-1];
+    if(nT(a[4]) || nT(a[2])){
+      a._kelas = sheetTag;
+      barisBaru.push(a);
+    }
+  }
+  gabungTplRows(barisBaru);
+}
+
+// Akumulasi baris RDM ke tplRows tanpa duplikasi
+function gabungTplRows(barisBaru){
+  barisBaru.forEach(a=>{
+    // Konversi Date ke string agar aman diserialisasi ke localStorage
+    if(a[7] instanceof Date) a[7] = fmtTgl(a[7]);
+    const idx = tplRows.findIndex(o =>
+      (nT(a[3]) && nT(o[3]) === nT(a[3])) ||
+      (nT(a[4]) && nT(o[4]) === nT(a[4]) && (!n6(a[2]) || !n6(o[2]) || n6(o[2]) === n6(a[2]))) ||
+      (n6(a[2]) && n6(o[2]) === n6(a[2]) && nT(o[4]) === nT(a[4]))
+    );
+    if(idx >= 0) tplRows[idx] = a;
+    else tplRows.push(a);
+  });
+}
+
+function dKey(v){
+  if(v instanceof Date)return v.getUTCFullYear()+'-'+(v.getUTCMonth()+1)+'-'+v.getUTCDate();
+  const t=s(v);
+  let m=t.match(/^(\d{1,2})[-\/.\s](\d{1,2})[-\/.\s](\d{4})$/);
+  if(m)return Number(m[3])+'-'+Number(m[2])+'-'+Number(m[1]);
+  m=t.match(/^(\d{1,2})[-\s]([A-Za-z]+)[-\s](\d{4})$/);
+  if(m){const i=BULAN.findIndex(b=>b.toLowerCase()===m[2].toLowerCase());if(i>=0)return Number(m[3])+'-'+(i+1)+'-'+Number(m[1]);}
+  return t.toUpperCase();
+}
+
+function aTok(v){
+  return s(v).toUpperCase().replace(/\bJL\b/g,'JALAN').replace(/[^A-Z0-9]+/g,' ').split(' ').filter(Boolean)
+    .map(t=>t.replace(/^0+(?=\d)/,'')).filter(t=>!['RT','RW','NO','BLOK'].includes(t));
+}
+
+function sama(col,a,b){
+  if(col===2)return n6(a)===n6(b);
+  if(col===7)return dKey(a)===dKey(b);
+  if(col===5)return s(a).toUpperCase().charAt(0)===s(b).toUpperCase().charAt(0);
+  if(col===9){const A=new Set(aTok(a));return aTok(b).every(t=>A.has(t));}
+  return nT(a)===nT(b);
+}
+
+function show(v){
+  if(v instanceof Date)return String(v.getUTCDate()).padStart(2,'0')+' '+BULAN[v.getUTCMonth()]+' '+v.getUTCFullYear();
+  return s(v)||'(kosong)';
+}
+
+function cari(v){
+  let k=nT(v[2]),t=k&&tplRows.find(o=>nT(o[3])===k);
+  if(!t){k=nT(v[3]);t=k&&tplRows.find(o=>nT(o[4])===k);}
+  if(!t){k=n6(v[1]);t=k&&tplRows.find(o=>n6(o[2])===k);}
+  return t||null;
+}
+
+// Helper format NIS: 6 angka terakhir jika dicentang, atau Awalan NIS + 6 angka terakhir jika tidak dicentang
+function formatNisFinal(rawDigits){
+  const digits=s(rawDigits).replace(/\D/g,'');
+  if(!digits)return '';
+  const tail6=digits.slice(-6);
+  if($('n6').checked)return tail6;
+  const pre=s($('pre').value).replace(/\D/g,'');
+  if(pre&&digits.startsWith(pre)&&digits.length>pre.length)return digits;
+  return pre+tail6;
+}
+
+// Format nilai RDM sebelum dipaksakan masuk ke data ekspor
+function formatDariRDM(col, rawVal){
+  const str=show(rawVal);
+  if(str==='(kosong)')return '';
+  if(col===2){
+    const digits=str.replace(/\D/g,'');
+    return digits?formatNisFinal(digits):str;
+  }
+  if(col===3)return str.replace(/\D/g,'')||str;
+  if(col===4)return str.toUpperCase();
+  if(col===6)return proper(str);
+  if(col===7)return fmtTgl(rawVal);
+  return str;
+}
+
+// Bandingkan & Paksakan NIS, NISN, Nama, Tempat Lahir, dan Tanggal Lahir sama dengan RDM
+function bandingkan(){
+  const used=new Set();
+  recs.forEach(x=>{
+    x.diff=[];x.synced={};x.t=null;x.baru=false;
+    if(!tplRows.length)return;
+    const t=cari(x.v);
+    if(!t){x.baru=true;return;}
+    used.add(t);x.t=t;
+    KOL.forEach(c=>{
+      const rdmVal=t[c];
+      const hasRdm=rdmVal!=null&&show(rdmVal)!=='(kosong)';
+      if(PAKSA_RDM.has(c)&&hasRdm){
+        const valBaru=formatDariRDM(c,rdmVal);
+        const valLama=x.v[c-1];
+        if(!sama(c,valLama,rdmVal)||s(valLama)!==s(valBaru)){
+          x.synced[c]=valLama||'(kosong)';
+          x.v[c-1]=valBaru;
+        }
+        if(c===2){
+          const fullRdmDigits=show(rdmVal).replace(/\D/g,'');
+          const pre=$('pre').value.trim();
+          x.bad=fullRdmDigits.length>=12?fullRdmDigits.slice(0,12)!==pre:false;
+        }
+      }else{
+        if(!sama(c,x.v[c-1],rdmVal))x.diff.push(c);
+      }
+    });
+  });
+  tplUnmatched=tplRows.filter(t=>!used.has(t)).length;
+}
+
+function pcell(x,c){
+  const d=x.diff.includes(c),sy=x.synced&&c in x.synced,nu=c===4&&x.baru;
+  const cls=(sy?'bg-emerald-100 text-emerald-950 font-medium dark:bg-emerald-900/40':'')
+    +(d?' bg-amber-100 dark:bg-amber-900/40':'')
+    +(nu?' bg-sky-100 dark:bg-sky-900/40':'')
+    +(c===2&&x.bad?' font-bold text-red-700 dark:text-red-300':'');
+  const tt=sy?'Disamakan dengan RDM (Asli MAQIIS: '+x.synced[c]+')':(d?'RDM: '+show(x.t[c]):(nu?'Tidak ada di template RDM':''));
+  return `<td class="p-2 ${cls}" title="${esc(tt)}">${esc(x.v[c-1])}</td>`;
+}
+
+function toRec(r,i){
+  const nis=s(r['NIS']),nisDigits=nis.replace(/\D/g,''),pre=$('pre').value.trim(),alamat=gabungAlamat(r);
+  const hub=s(r['Hubungan Wali']).toLowerCase(),ortu=!hub||hub==='ayah'||hub==='ibu';
+  const up=v=>s(v).toUpperCase();
+  return {
+    r,bad:nisDigits.length>=12?nisDigits.slice(0,12)!==pre:false,diff:[],synced:{},t:null,baru:false,
+    v:[
+      i+1,
+      nisDigits?formatNisFinal(nisDigits):nis,
+      s(r['NISN']),
+      up(r['Nama']),
+      s(r['Gender']),
+      proper(r['Tempat Lahir']),
+      fmtTgl(r['Tanggal Lahir']),
+      '-',
+      alamat,
+      fmtHp(r['No. HP Wali']||r['No. HP Ayah']||r['No. HP Ibu']),
+      '-',
+      s(r['Anak Ke']),
+      s(r['Nama Sekolah Asal']),
+      fmtTgl(r['Tanggal Masuk']),
+      s(r['Tingkat']),
+      up(r['Nama Ayah']),
+      s(r['Pekerjaan Ayah']),
+      up(r['Nama Ibu']),
+      s(r['Pekerjaan Ibu']),
+      alamat,
+      ortu?'':up(r['Nama Wali']),
+      ortu?'-':s(r['Pekerjaan Wali']),
+      ortu?'':alamat,
+      s(r['Pendidikan Ayah']),
+      s(r['Pendidikan Ibu']),
+      s(r['Nama Arab'])
+    ]
+  };
+}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function hitung(){
+  if(!rows.length)return;
+  const kv=$('kls').value,kset=new Set(kelasTerpilih());
+  $('pk').classList.toggle('hidden',kv!=='#');$('pk').classList.toggle('flex',kv==='#');
+  recs=rows.filter(r=>kset.has(s(r['Kelas']))&&!hapus.has(r)).map(toRec);
+  const nh=rows.filter(r=>kset.has(s(r['Kelas']))&&hapus.has(r)).length;
+  $('pulih').textContent='Pulihkan ('+nh+')';$('pulih').classList.toggle('hidden',!nh);
+  $('c1').textContent=recs.length+' siswa, '+(kv==='*'?'semua kelas ('+kset.size+')':(kv==='#'?kset.size+' kelas dipilih':'kelas '+kv));
+  bandingkan();
+  const bad=recs.filter(x=>x.bad).length;
+  $('c2').textContent=bad?bad+' NIS ditandai':'';
+  const nd=recs.reduce((a,x)=>a+x.diff.length,0),sd=recs.filter(x=>x.diff.length).length,nb=recs.filter(x=>x.baru).length;
+  const ns=recs.reduce((a,x)=>a+Object.keys(x.synced).length,0),ss=recs.filter(x=>Object.keys(x.synced).length).length;
+  $('c3').textContent=tplRows.length?(nd+' kolom lain beda dari RDM ('+sd+' siswa)'+(nb?', '+nb+' tidak ada di RDM':'')):'Belum dibandingkan dengan template RDM';
+  $('c4').textContent=tplRows.length&&ns?(ns+' data NIS/NISN/Nama/TTL disamakan dgn RDM ('+ss+' siswa)'):'';
+  $('tb').innerHTML=recs.map((x,idx)=>{const v=x.v;
+    return `<tr class="${x.bad?'bg-red-50 dark:bg-red-950/40':''} border-t border-blue-50 dark:border-slate-700"><td class="p-2">${v[0]}</td><td class="whitespace-nowrap p-2">${esc(x.r['Kelas']||'')}</td>${[2,3,4].map(c=>pcell(x,c)).join('')}<td class="p-2 font-arab text-right" dir="rtl">${esc(v[25])}</td>${[5,6,7,9,16].map(c=>pcell(x,c)).join('')}<td class="p-2">${esc(v[23])}</td>${pcell(x,18)}<td class="p-2">${esc(v[24])}</td><td class="p-2">${esc(v[9])}</td><td class="p-2"><button data-i="${idx}" class="hapus rounded-md border border-red-300 px-2 py-0.5 text-xs text-red-700 hover:bg-red-50">Hapus</button></td></tr>`;}).join('');
+  $('res').classList.remove('hidden');$('kosong').classList.add('hidden');
+  $('dl').disabled=!(recs.length&&tplBuf);
+  $('msg').textContent=tplBuf
+    ? (tplRows.length+' data RDM dimuat. Hijau = NIS/NISN/Nama/TTL otomatis disamakan dgn RDM, kuning = kolom lain beda dari RDM, biru = siswa baru (tidak ada di RDM).')
+    : 'Unggah file template RDM untuk menyamakan data & mengaktifkan tombol unduh.';
+  simpanLocal();
+}
+
+// Pembaca buffer yang aman untuk semua browser dan mobile webview
+function readFileBuffer(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error || new Error('Gagal membaca file dari penyimpanan'));
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+// Mencari nilai kolom secara fleksibel (abaikan huruf besar/kecil & spasi berlebih)
+function getField(row, candidates){
+  const keys = Object.keys(row);
+  for(const cand of candidates){
+    const target = cand.toLowerCase().replace(/\s+/g,'');
+    const found = keys.find(k => k.toLowerCase().replace(/\s+/g,'') === target);
+    if(found !== undefined) return row[found];
+  }
+  return '';
+}
+
+// Membuat ulang elemen input file agar selalu bersih dan bisa upload berkali-kali
+function refreshInput(oldInput, handler){
+  const fresh = oldInput.cloneNode(false);
+  fresh.value = '';
+  fresh.addEventListener('change', handler);
+  oldInput.parentNode.replaceChild(fresh, oldInput);
+}
+
+// Handler Unggah Data MAQIIS
+async function onUploadMaqiis(e){
+  const input = e.target;
+  const f = input.files && input.files[0];
+  if(!f) return;
+  $('nm').textContent = 'Membaca ' + f.name + '...';
+  try{
+    const buf = await readFileBuffer(f);
+    const wb = XLSX.read(new Uint8Array(buf), {type:'array', cellDates:false});
+    const sheetName = wb.SheetNames[0];
+    if(!sheetName) throw new Error('File Excel kosong (tidak ada lembar kerja)');
+
+    // Cari baris header jika tidak di baris pertama
+    const rawAoa = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], {header:1, defval:''});
+    let headerRowIdx = 0;
+    for(let i = 0; i < Math.min(rawAoa.length, 15); i++){
+      const rowStr = (rawAoa[i] || []).map(c => s(c).toLowerCase());
+      if(rowStr.includes('nis') || rowStr.includes('nama') || rowStr.includes('kelas')){
+        headerRowIdx = i;
+        break;
+      }
+    }
+
+    const parsed = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], {range: headerRowIdx, defval:''});
+    // Normalisasi nama properti utama agar selalu sesuai dengan ekspektasi toRec()
+    rows = parsed.map(r => ({
+      ...r,
+      'Kelas': getField(r, ['Kelas', 'Rombel', 'Tingkat Kelas']),
+      'NIS': getField(r, ['NIS', 'No Induk', 'Nomor Induk']),
+      'NISN': getField(r, ['NISN']),
+      'Nama': getField(r, ['Nama', 'Nama Lengkap', 'Nama Siswa']),
+      'Nama Arab': getField(r, ['Nama Arab', 'Nama Bahasa Arab', 'Nama (Arab)', 'Arabic Name']),
+      'Gender': getField(r, ['Gender', 'Jenis Kelamin', 'L/P', 'JK']),
+      'Tempat Lahir': getField(r, ['Tempat Lahir', 'Tmp Lahir']),
+      'Tanggal Lahir': getField(r, ['Tanggal Lahir', 'Tgl Lahir']),
+      'Alamat': getField(r, ['Alamat', 'Alamat Jalan', 'Dusun']),
+      'RT': getField(r, ['RT']),
+      'RW': getField(r, ['RW']),
+      'Kelurahan': getField(r, ['Kelurahan', 'Desa', 'Kelurahan/Desa']),
+      'Kecamatan': getField(r, ['Kecamatan']),
+      'Kota': getField(r, ['Kota', 'Kabupaten', 'Kab/Kota']),
+      'Provinsi': getField(r, ['Provinsi', 'Propinsi']),
+      'Kode Pos': getField(r, ['Kode Pos', 'Kodepos']),
+      'Hubungan Wali': getField(r, ['Hubungan Wali']),
+      'No. HP Wali': getField(r, ['No. HP Wali', 'HP Wali']),
+      'No. HP Ayah': getField(r, ['No. HP Ayah', 'HP Ayah', 'No HP']),
+      'No. HP Ibu': getField(r, ['No. HP Ibu', 'HP Ibu']),
+      'Anak Ke': getField(r, ['Anak Ke', 'Anak Ke-']),
+      'Nama Sekolah Asal': getField(r, ['Nama Sekolah Asal', 'Sekolah Asal']),
+      'Tanggal Masuk': getField(r, ['Tanggal Masuk', 'Tgl Masuk']),
+      'Tingkat': getField(r, ['Tingkat']),
+      'Nama Ayah': getField(r, ['Nama Ayah', 'Ayah']),
+      'Pendidikan Ayah': getField(r, ['Pendidikan Ayah', 'Pend. Ayah', 'Pendidikan Terakhir Ayah']),
+      'Pekerjaan Ayah': getField(r, ['Pekerjaan Ayah']),
+      'Nama Ibu': getField(r, ['Nama Ibu', 'Ibu']),
+      'Pendidikan Ibu': getField(r, ['Pendidikan Ibu', 'Pend. Ibu', 'Pendidikan Terakhir Ibu']),
+      'Pekerjaan Ibu': getField(r, ['Pekerjaan Ibu']),
+      'Nama Wali': getField(r, ['Nama Wali']),
+      'Pekerjaan Wali': getField(r, ['Pekerjaan Wali'])
+    })).filter(r => s(r['Nama']) || s(r['NIS']) || s(r['Kelas']));
+
+    if(!rows.length){
+      $('nm').textContent = 'Data siswa tidak ditemukan di file ini.';
+      return;
+    }
+
+    hapus.clear();
+    maqiisLabel = f.name + ' (' + rows.length + ' baris)';
+    $('nm').textContent = maqiisLabel;
+    kelasPilih = new Set();
+    isiOpsiKelas();
+    hitung();
+  }catch(err){
+    $('nm').textContent = 'Gagal membaca: ' + (err.message || err);
+  }finally{
+    refreshInput(input, onUploadMaqiis);
+  }
+}
+
+function pilihKelas(){
+  if($('kls').value==='*'||$('kls').value==='#')return;
+  const m=tplKelas.match(/^(XII|XI|X)\.?\s*([A-Za-z]+)$/i);
+  if(!m||!rows.length)return;
+  const want=ROMBACK[m[1].toUpperCase()]+' '+m[2].toUpperCase();
+  const o=[...$('kls').options].find(o=>o.value.toUpperCase()===want);
+  if(o)$('kls').value=o.value;
+}
+
+// Konversi file .xls lama ke buffer .xlsx yang valid untuk ExcelJS
+async function ensureXlsxBuffer(rawBuf, xlsxWb){
+  const wbOut = new ExcelJS.Workbook();
+  const sheetName = xlsxWb.SheetNames[0] || 'Sheet1';
+  const wsOut = wbOut.addWorksheet(sheetName);
+  const aoa = XLSX.utils.sheet_to_json(xlsxWb.Sheets[sheetName], {header: 1, defval: ''});
+  aoa.forEach((r, idx) => {
+    const row = wsOut.getRow(idx + 1);
+    r.forEach((val, cIdx) => { row.getCell(cIdx + 1).value = val; });
+    row.commit();
+  });
+  return await wbOut.xlsx.writeBuffer();
+}
+
+// Handler Unggah Template RDM (Multi-file & Akumulatif tanpa menimpa data sebelumnya)
+async function onUploadTemplate(e){
+  const input = e.target;
+  const files = [...(input.files || [])];
+  if(!files.length) return;
+  $('nt').textContent = 'Membaca ' + files.length + ' file RDM...';
+
+  let berhasil = 0;
+  let pesanError = '';
+
+  for(const f of files){
+    try{
+      const rawBuf = await readFileBuffer(f);
+      let loadedByExcelJs = false;
+
+      // 1. Coba baca menggunakan ExcelJS (untuk format .xlsx standar)
+      try{
+        const wb = new ExcelJS.Workbook();
+        await wb.xlsx.load(rawBuf.slice(0));
+        if(wb.worksheets && wb.worksheets.length > 0){
+          tplKelas = wb.worksheets[0].name;
+          wb.worksheets.forEach(ws => bacaTpl(ws, ws.name));
+          // Simpan buffer template yang sudah dibersihkan strikethrough-nya pada bagian judul & header
+          tplBuf = await wb.xlsx.writeBuffer();
+          loadedByExcelJs = true;
+        }
+      }catch(ex){}
+
+      // 2. Fallback menggunakan SheetJS (mendukung .xls lama atau file XML non-standar)
+      if(!loadedByExcelJs){
+        const xwb = XLSX.read(new Uint8Array(rawBuf), {type:'array', cellDates:false});
+        if(!xwb.SheetNames || !xwb.SheetNames.length) throw new Error('Lembar kerja kosong');
+        tplKelas = xwb.SheetNames[0];
+        xwb.SheetNames.forEach(sn => bacaTplXlsx(xwb.Sheets[sn], sn));
+        tplBuf = await ensureXlsxBuffer(rawBuf, xwb);
+      }
+
+      if(!tplFiles.includes(f.name)) tplFiles.push(f.name);
+      berhasil++;
+    }catch(err){
+      pesanError = err.message || String(err);
+    }
+  }
+
+  if(berhasil > 0){
+    const labelFile = tplFiles.length === 1
+      ? `${tplFiles[0]} (${tplRows.length} siswa)`
+      : `${tplFiles.length} file RDM (${tplRows.length} siswa)`;
+    $('nt').textContent = labelFile;
+    pilihKelas();
+    hitung();
+  }else{
+    $('nt').textContent = 'Gagal membaca RDM: ' + (pesanError || 'Format file tidak didukung');
+  }
+
+  refreshInput(input, onUploadTemplate);
+}
+
+// Daftarkan Listener Upload Awal
+$('fm').addEventListener('change', onUploadMaqiis);
+$('ft').addEventListener('change', onUploadTemplate);
+$('fr').addEventListener('change', onRestore);
+
+$('pk').addEventListener('change',e=>{
+  const c=e.target.closest('.kc');if(!c)return;
+  if(c.checked)kelasPilih.add(c.value);else kelasPilih.delete(c.value);
+  hitung();
+});
+$('pk').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  kelasPilih=b.dataset.act==='all'?new Set(daftarKelas()):new Set();
+  bangunCentang(daftarKelas());hitung();
+});
+
+// Backup: simpan semua data (MAQIIS, RDM, template, pengaturan) ke file .json
+$('bak').addEventListener('click',async()=>{
+  if(!rows.length&&!tplRows.length&&!tplBuf){$('msg').textContent='Belum ada data untuk dibackup.';return;}
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const fname=`Backup_Data_Siswa_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.json`;
+  try{
+    await simpanFile(fname,JSON.stringify({app:'sinkron_data_rdm',...ambilState(true)}),'application/json');
+    $('msg').textContent='Backup tersimpan: '+fname;
+  }catch(err){
+    $('msg').textContent=err&&err.code==='declined'?'Backup dibatalkan.':'Gagal backup: '+(err.message||err);
+  }
+});
+
+// Restore: pulihkan data dari file backup (menggantikan data yang sedang tampil)
+async function onRestore(e){
+  const input=e.target,f=input.files&&input.files[0];
+  if(!f)return;
+  try{
+    const buf=await readFileBuffer(f);
+    const data=JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(buf)));
+    if(!terapkanState(data))throw new Error('Isi file backup tidak dikenali');
+    simpanLocal();
+    $('msg').textContent='Backup dipulihkan dari '+f.name+(rows.length&&!tplBuf?'. Unggah 1 file template untuk mengaktifkan tombol unduh.':'');
+  }catch(err){
+    $('msg').textContent='Gagal restore: '+(err.message||err);
+  }finally{refreshInput(input,onRestore);}
+}
+
+['kls','pre','n6'].forEach(id=>$(id).addEventListener('input',hitung));
+$('tb').addEventListener('click',e=>{const b=e.target.closest('.hapus');if(!b)return;hapus.add(recs[+b.dataset.i].r);hitung();});
+$('pulih').addEventListener('click',()=>{hapus.clear();hitung();});
+
+// Menu opsi hapus: MAQIIS saja, Template RDM saja, atau semua data
+const resetMenu = $('reset-menu');
+const resetLabels = {
+  maqiis: 'Hapus data MAQIIS saja',
+  template: 'Hapus template RDM saja',
+  all: 'Hapus semua data'
+};
+let pendingDel = null, rcTimer = null;
+
+function tutupResetMenu(){
+  resetMenu.classList.add('hidden');
+  clearTimeout(rcTimer);
+  pendingDel = null;
+  resetMenu.querySelectorAll('button[data-del]').forEach(b => {
+    b.textContent = resetLabels[b.dataset.del];
+  });
+}
+
+$('reset').addEventListener('click', e => {
+  e.stopPropagation();
+  const hasAny = rows.length || tplBuf || tplRows.length;
+  if(!hasAny){
+    $('msg').textContent = 'Tidak ada data untuk dihapus.';
+    return;
+  }
+  resetMenu.querySelector('[data-del="maqiis"]').disabled = !rows.length;
+  resetMenu.querySelector('[data-del="template"]').disabled = !(tplBuf || tplRows.length);
+  resetMenu.classList.toggle('hidden');
+});
+
+document.addEventListener('click', e => {
+  if(!$('reset-wrap').contains(e.target)) tutupResetMenu();
+});
+
+resetMenu.addEventListener('click', e => {
+  const btn = e.target.closest('button[data-del]');
+  if(!btn || btn.disabled) return;
+  const mode = btn.dataset.del;
+
+  if(pendingDel !== mode){
+    clearTimeout(rcTimer);
+    resetMenu.querySelectorAll('button[data-del]').forEach(b => {
+      b.textContent = resetLabels[b.dataset.del];
+    });
+    pendingDel = mode;
+    btn.textContent = 'Klik lagi untuk konfirmasi';
+    rcTimer = setTimeout(tutupResetMenu, 3000);
+    return;
+  }
+
+  tutupResetMenu();
+
+  if(mode === 'maqiis'){
+    rows = []; recs = []; maqiisLabel = 'Belum ada file';
+    hapus.clear(); kelasPilih = new Set();
+    $('pk').classList.add('hidden'); $('pk').innerHTML = '';
+    $('tb').innerHTML = ''; $('kls').innerHTML = '';
+    ['c1','c2','c3','c4'].forEach(id => { $(id).textContent = ''; });
+    $('nm').textContent = 'Belum ada file';
+    $('dl').disabled = true;
+    $('pulih').classList.add('hidden');
+    $('res').classList.add('hidden'); $('kosong').classList.remove('hidden');
+    $('msg').textContent = 'Data MAQIIS dihapus.' + (tplRows.length ? ` (${tplRows.length} data template RDM tetap tersimpan)` : '');
+    simpanLocal();
+    return;
+  }
+
+  if(mode === 'template'){
+    tplBuf = null; tplRows = []; tplFiles = []; tplKelas = ''; tplUnmatched = 0;
+    $('nt').textContent = 'Belum ada file';
+    $('dl').disabled = true;
+    if(rows.length){
+      hitung();
+      $('msg').textContent = 'Template RDM dihapus. Unggah kembali template RDM jika ingin menyamakan & mengunduh.';
+    }else{
+      ['c1','c2','c3','c4'].forEach(id => { $(id).textContent = ''; });
+      $('msg').textContent = 'Template RDM dihapus.';
+    }
+    simpanLocal();
+    return;
+  }
+
+  // mode === 'all'
+  rows=[];recs=[];tplBuf=null;tplRows=[];tplFiles=[];tplKelas='';tplUnmatched=0;maqiisLabel='Belum ada file';hapus.clear();kelasPilih=new Set();
+  try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
+  $('pk').classList.add('hidden');$('pk').innerHTML='';
+  $('tb').innerHTML='';$('kls').innerHTML='';['c1','c2','c3','c4','msg'].forEach(id=>{$(id).textContent='';});
+  $('nm').textContent='Belum ada file';$('nt').textContent='Belum ada file';
+  $('dl').disabled=true;
+  $('pulih').classList.add('hidden');
+  $('res').classList.add('hidden');$('kosong').classList.remove('hidden');
+});
+
+// Bangun satu file Excel dari template untuk satu kelas
+async function bangunXlsx(recsList,k){
+    const wb=new ExcelJS.Workbook();await wb.xlsx.load(tplBuf.slice(0));
+    const ws=wb.worksheets[0],N=26;
+
+    // Bersihkan properti strikethrough pada baris judul & subheader (baris 1-3)
+    for(let r=1;r<=3;r++){
+      const row=ws.getRow(r);
+      for(let c=1;c<=N;c++){
+        const cell=row.getCell(c);
+        if(cell.font) cell.font={...cell.font,strike:false};
+      }
+      row.commit();
+    }
+
+    // Pemetaan indeks array x.v (0-based) ke posisi kolom Excel (1-based):
+    // - Nama Arab (indeks 25) tepat setelah Nama (kolom 5)
+    // - Pendidikan Ayah (indeks 23) di kategori Ayah (setelah Pekerjaan Ayah, kolom 19)
+    // - Pendidikan Ibu (indeks 24) di kategori Ibu (setelah Pekerjaan Ibu, kolom 22)
+    const expOrder = [0,1,2,3,25, 4,5,6,7,8,9,10,11,12,13,14, 15,16,23, 17,18,24, 19,20,21,22];
+    const colToExportCol = c => {
+      if(c <= 4) return c;
+      if(c <= 17) return c + 1;
+      if(c <= 19) return c + 2;
+      return c + 3;
+    };
+
+    const sty=[];
+    for(let c=1;c<=N;c++){
+      let refCol;
+      if(c<=4) refCol = c;
+      else if(c===5) refCol = 4; // Nama Arab mengikuti gaya kolom Nama
+      else if(c<=18) refCol = c - 1;
+      else if(c===19) refCol = 17; // Pendidikan Ayah mengikuti gaya Pekerjaan Ayah
+      else if(c<=21) refCol = c - 2;
+      else if(c===22) refCol = 19; // Pendidikan Ibu mengikuti gaya Pekerjaan Ibu
+      else refCol = c - 3;
+      sty[c]=hapusStrikethrough(ws.getRow(5).getCell(refCol).style);
+    }
+
+    // Salin header asli kolom 1..23 lalu sisipkan Nama Arab, Pendidikan Ayah, dan Pendidikan Ibu sesuai kategorinya
+    const hdrRow = ws.getRow(4);
+    const origHdr = [];
+    for(let c=1;c<=23;c++){
+      origHdr[c] = {
+        val: cellText(hdrRow.getCell(c).value),
+        style: hapusStrikethrough(hdrRow.getCell(c).style)
+      };
+    }
+    const hdrLayout = [
+      origHdr[1],
+      origHdr[2],
+      origHdr[3],
+      origHdr[4],
+      { val: 'NAMA ARAB', style: hapusStrikethrough(origHdr[4]?.style) },
+      ...origHdr.slice(5, 18),
+      { val: 'PENDIDIKAN AYAH', style: hapusStrikethrough(origHdr[17]?.style) },
+      origHdr[18],
+      origHdr[19],
+      { val: 'PENDIDIKAN IBU', style: hapusStrikethrough(origHdr[19]?.style) },
+      ...origHdr.slice(20, 24)
+    ];
+    hdrLayout.forEach((h, idx) => {
+      const cell = hdrRow.getCell(idx + 1);
+      cell.value = h.val || null;
+      cell.style = hapusStrikethrough(h.style);
+      cell.font = {...(cell.font || {}), strike: false};
+    });
+    hdrRow.commit();
+
+    // Sesuaikan lebar kolom agar bergeser mengikuti posisi baru tiap kategori
+    const origWidths = [];
+    for(let c=1;c<=23;c++) origWidths[c] = ws.getColumn(c).width;
+    const newWidths = [
+      origWidths[1], origWidths[2], origWidths[3], origWidths[4],
+      origWidths[4] || 28,
+      ...origWidths.slice(5, 18),
+      origWidths[17] || 18,
+      origWidths[18], origWidths[19],
+      origWidths[19] || 18,
+      ...origWidths.slice(20, 24)
+    ];
+    newWidths.forEach((w, idx) => { if(w) ws.getColumn(idx + 1).width = w; });
+
+    const last=Math.max(ws.rowCount,4+recsList.length);
+    for(let r=5;r<=last;r++)for(let c=1;c<=N;c++){const cell=ws.getRow(r).getCell(c);cell.value=null;cell.style={};}
+    recsList.forEach((x,i)=>{
+      const row=ws.getRow(5+i);
+      expOrder.forEach((vIdx,j)=>{
+        const val = x.v[vIdx];
+        const cell=row.getCell(j+1);
+        cell.value=(val===''||val==null)?null:(vIdx===0?i+1:String(val));
+        cell.style=hapusStrikethrough(sty[j+1]);
+        cell.font={...cell.font,bold:false,italic:false,strike:false};
+      });
+      const fill=argb=>({type:'pattern',pattern:'solid',fgColor:{argb}});
+      // Tandai sel yang dipaksakan sama dengan RDM (hijau lembut) beserta catatan data asli MAQIIS
+      Object.entries(x.synced||{}).forEach(([colStr,oldVal])=>{
+        const c=row.getCell(colToExportCol(Number(colStr)));
+        c.fill=fill('FFE2EFDA');
+        c.note='Disamakan dengan RDM (Asli MAQIIS: '+oldVal+')';
+      });
+      // Tandai kolom lain yang masih berbeda dari RDM (kuning lembut)
+      x.diff.forEach(col=>{const c=row.getCell(colToExportCol(col));c.fill=fill('FFFFEB9C');c.note='RDM: '+show(x.t[col]);});
+      if(x.baru){const c=row.getCell(4);c.fill=fill('FFDDEBF7');c.note='Tidak ada di template RDM';}
+      if(x.bad){const c=row.getCell(2);c.fill=fill('FFFFC7CE');c.font={...c.font,color:{argb:'FF9C0006'},bold:false,italic:false,strike:false};}
+      row.commit();
+    });
+    const [t,h]=k.split(' ');
+    const label=h?(ROM[+t]||t)+'.'+h:k.replace(/\s+/g,'_');
+    const titleCell=ws.getCell('A1');
+    titleCell.value='DATA SISWA KELAS '+label;
+    titleCell.font={...(titleCell.font||{}),strike:false};
+    try{ws.name=label;}catch(e){}
+    return {buf:await wb.xlsx.writeBuffer(),label};
+}
+
+$('dl').addEventListener('click',async()=>{
+  const btn=$('dl');btn.disabled=true;$('msg').textContent='Memproses…';
+  try{
+    const groups=new Map();
+    recs.forEach(x=>{const k=s(x.r['Kelas']);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);});
+    const XL='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    if(groups.size===1){
+      const [k,list]=[...groups][0];
+      const {buf,label}=await bangunXlsx(list,k);
+      await simpanFile('Data_Siswa_'+label+'_2026.xlsx',buf,XL);
+    }else{
+      if(typeof JSZip==='undefined')throw new Error('Pustaka ZIP belum termuat, periksa koneksi internet.');
+      const zip=new JSZip();
+      for(const [k,list] of groups){
+        $('msg').textContent='Memproses kelas '+k+'…';
+        const {buf,label}=await bangunXlsx(list,k);
+        zip.file('Data_Siswa_'+label+'_2026.xlsx',buf);
+      }
+      const zbuf=await zip.generateAsync({type:'arraybuffer'});
+      await simpanFile('Data_Siswa_'+groups.size+'_Kelas_2026.zip',zbuf,'application/zip');
+    }
+    $('msg').textContent='Selesai'+(groups.size>1?' ('+groups.size+' file Excel dalam 1 ZIP)':'')+'. Hijau = disamakan dgn RDM, kuning = kolom lain beda dari RDM, biru = tidak ada di RDM, merah muda = awalan NIS salah.';
+  }catch(err){
+    $('msg').textContent=err&&err.code==='declined'?'Unduhan dibatalkan.':'Gagal: '+(err.message||err);
+  }finally{btn.disabled=!(recs.length&&tplBuf);}
+});
+
+// Pulihkan data dari localStorage saat halaman pertama kali dibuka
+muatLocal();
+
+try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
+</script>
+</body>
+</html>
